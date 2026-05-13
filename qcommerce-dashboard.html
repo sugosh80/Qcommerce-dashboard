@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Q-Commerce India — Competitive Intelligence Dashboard FY24–26</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Space Grotesk', sans-serif; background: #0a0a0f; color: #e8e6f0; min-height: 100vh; padding: 32px; }
+.dash { max-width: 1100px; margin: 0 auto; }
+.header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 28px; border-bottom: 0.5px solid rgba(255,255,255,0.08); padding-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+.header-left h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.5px; color: #fff; }
+.header-left p { font-size: 12px; color: #6b6880; margin-top: 4px; font-family: 'DM Mono', monospace; }
+.header-right { display: flex; gap: 8px; flex-wrap: wrap; }
+.brand-pill { display: flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; letter-spacing: 0.5px; font-family: 'DM Mono', monospace; }
+.pill-blinkit { background: #1a1a0a; border: 0.5px solid rgba(244,210,5,0.4); color: #f4d205; }
+.pill-swiggy { background: #1a0d00; border: 0.5px solid rgba(252,128,25,0.4); color: #fc8019; }
+.pill-zepto { background: #001a0d; border: 0.5px solid rgba(50,200,100,0.4); color: #32c864; }
+.dot { width: 6px; height: 6px; border-radius: 50%; }
+.dot-b { background: #f4d205; } .dot-s { background: #fc8019; } .dot-i { background: #32c864; }
+.section-label { font-size: 10px; letter-spacing: 2px; color: #4a4758; font-family: 'DM Mono', monospace; text-transform: uppercase; margin-bottom: 12px; }
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
+@media (max-width: 700px) { .kpi-grid { grid-template-columns: repeat(2,1fr); } .main-grid { grid-template-columns: 1fr !important; } .coverage-grid { grid-template-columns: 1fr !important; } }
+.kpi-card { background: #0f0f1a; border: 0.5px solid rgba(255,255,255,0.07); border-radius: 10px; padding: 14px 16px; }
+.kpi-label { font-size: 10px; color: #4a4758; font-family: 'DM Mono', monospace; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+.kpi-val { font-size: 24px; font-weight: 700; letter-spacing: -1px; color: #fff; }
+.kpi-sub { font-size: 11px; color: #6b6880; margin-top: 4px; }
+.main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.panel { background: #0f0f1a; border: 0.5px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 18px; }
+.panel-title { font-size: 12px; font-weight: 600; color: #9996b0; letter-spacing: 0.3px; margin-bottom: 16px; font-family: 'DM Mono', monospace; }
+.donut-wrap { display: flex; align-items: center; gap: 20px; }
+.donut-legend { display: flex; flex-direction: column; gap: 12px; flex: 1; }
+.legend-item { display: flex; align-items: center; justify-content: space-between; }
+.legend-left { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #c8c5d8; }
+.legend-bar-wrap { width: 100%; height: 3px; background: rgba(255,255,255,0.05); border-radius: 2px; margin-top: 4px; }
+.legend-bar { height: 3px; border-radius: 2px; }
+.legend-pct { font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500; }
+.delivery-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.delivery-label { font-size: 11px; width: 80px; flex-shrink: 0; font-weight: 600; }
+.delivery-track { flex: 1; height: 28px; background: rgba(255,255,255,0.04); border-radius: 6px; overflow: hidden; }
+.delivery-fill { height: 100%; border-radius: 6px; display: flex; align-items: center; padding-left: 10px; font-size: 11px; font-weight: 600; font-family: 'DM Mono', monospace; }
+.fill-b { background: rgba(244,210,5,0.15); border-left: 2px solid #f4d205; color: #f4d205; }
+.fill-s { background: rgba(252,128,25,0.15); border-left: 2px solid #fc8019; color: #fc8019; }
+.fill-i { background: rgba(50,200,100,0.15); border-left: 2px solid #32c864; color: #32c864; }
+.fund-table { width: 100%; border-collapse: collapse; }
+.fund-table th { font-size: 10px; color: #4a4758; font-family: 'DM Mono', monospace; text-transform: uppercase; letter-spacing: 1px; padding: 0 0 10px; text-align: left; font-weight: 400; }
+.fund-table td { padding: 10px 0; border-top: 0.5px solid rgba(255,255,255,0.04); font-size: 13px; }
+.fund-table tr:first-child td { border-top: none; }
+.brand-name { font-weight: 600; }
+.name-b { color: #f4d205; } .name-s { color: #fc8019; } .name-i { color: #32c864; }
+.fund-mono { font-family: 'DM Mono', monospace; color: #c8c5d8; }
+.fund-status { font-size: 10px; padding: 2px 8px; border-radius: 10px; font-family: 'DM Mono', monospace; }
+.status-pub { background: rgba(50,200,100,0.1); color: #32c864; border: 0.5px solid rgba(50,200,100,0.3); }
+.status-sub { background: rgba(252,128,25,0.1); color: #fc8019; border: 0.5px solid rgba(252,128,25,0.3); }
+.status-div { background: rgba(244,210,5,0.1); color: #f4d205; border: 0.5px solid rgba(244,210,5,0.3); }
+.full-panel { background: #0f0f1a; border: 0.5px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 18px; margin-bottom: 12px; }
+.coverage-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.cov-card { background: rgba(255,255,255,0.02); border: 0.5px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 14px; text-align: center; }
+.cov-brand { font-size: 11px; font-weight: 700; letter-spacing: 1px; margin-bottom: 10px; font-family: 'DM Mono', monospace; }
+.cov-num { font-size: 30px; font-weight: 700; letter-spacing: -1.5px; }
+.cov-num-b { color: #f4d205; } .cov-num-s { color: #fc8019; } .cov-num-i { color: #32c864; }
+.cov-label { font-size: 10px; color: #4a4758; font-family: 'DM Mono', monospace; margin-top: 2px; }
+.cov-divider { height: 0.5px; background: rgba(255,255,255,0.04); margin: 10px 0; }
+.cov-stat { font-size: 12px; color: #9996b0; }
+.cov-stat span { color: #c8c5d8; font-weight: 600; }
+.cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.cat-item { background: rgba(255,255,255,0.03); border: 0.5px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 10px 12px; }
+.cat-name { font-size: 11px; color: #9996b0; margin-bottom: 6px; }
+.cat-dots { display: flex; gap: 4px; flex-wrap: wrap; }
+.cat-dot { width: 8px; height: 8px; border-radius: 2px; }
+.cat-dot.strong { opacity: 1; } .cat-dot.medium { opacity: 0.5; } .cat-dot.weak { opacity: 0.15; }
+.chart-legend { display: flex; gap: 16px; margin-bottom: 12px; font-size: 12px; flex-wrap: wrap; }
+.legend-line { display: flex; align-items: center; gap: 6px; }
+.line-sample { width: 20px; height: 2px; display: inline-block; }
+</style>
+</head>
+<body>
+<div class="dash">
+  <div class="header">
+    <div class="header-left">
+      <h1>Q-Commerce India</h1>
+      <p>// COMPETITIVE INTELLIGENCE — FY 2024–26</p>
+    </div>
+    <div class="header-right">
+      <div class="brand-pill pill-blinkit"><span class="dot dot-b"></span>BLINKIT</div>
+      <div class="brand-pill pill-swiggy"><span class="dot dot-s"></span>SWIGGY INSTAMART</div>
+      <div class="brand-pill pill-zepto"><span class="dot dot-i"></span>ZEPTO</div>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Total Market GMV</div>
+      <div class="kpi-val">$9.5B</div>
+      <div class="kpi-sub">India Q-Commerce FY26E</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">YoY Growth</div>
+      <div class="kpi-val" style="color:#32c864">~95%</div>
+      <div class="kpi-sub">Industry wide FY26E</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Avg. Delivery Time</div>
+      <div class="kpi-val">10<span style="font-size:14px;color:#6b6880"> min</span></div>
+      <div class="kpi-sub">Category best</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Dark Stores (Total)</div>
+      <div class="kpi-val">3,500+</div>
+      <div class="kpi-sub">Combined network FY26</div>
+    </div>
+  </div>
+
+  <!-- GMV Chart -->
+  <div class="full-panel">
+    <div class="panel-title">GOV TREND — QUARTERLY (₹ CR) · FY24 → FY26</div>
+    <div class="chart-legend">
+      <span class="legend-line" style="color:#f4d205"><span class="line-sample" style="background:#f4d205;"></span>Blinkit</span>
+      <span class="legend-line" style="color:#fc8019"><span class="line-sample" style="background:#fc8019;border-top:2px dashed #fc8019;"></span>Instamart</span>
+      <span class="legend-line" style="color:#32c864"><span class="line-sample" style="background:#32c864;border-top:2px dotted #32c864;"></span>Zepto</span>
+      <span style="font-size:10px;color:#3a3750;font-family:'DM Mono',monospace;margin-left:auto;">Q4 FY26 = reported/estimate</span>
+    </div>
+    <div style="position:relative;width:100%;height:220px;">
+      <canvas id="gmvChart" role="img" aria-label="GOV quarterly trend for Blinkit, Instamart and Zepto from FY24 to FY26">Blinkit leads GOV across all quarters, with Instamart closing gap in FY26.</canvas>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="panel">
+      <div class="panel-title">MARKET SHARE — GMV %</div>
+      <div class="donut-wrap">
+        <canvas id="donutChart" width="130" height="130" role="img" aria-label="Market share: Blinkit 45%, Instamart 27%, Zepto 21%, Others 7%">Blinkit 45%, Instamart 27%, Zepto 21%, Others 7%.</canvas>
+        <div class="donut-legend">
+          <div>
+            <div class="legend-item">
+              <div class="legend-left"><span class="dot dot-b"></span><span style="color:#f4d205;font-weight:600">Blinkit</span></div>
+              <div class="legend-pct" style="color:#f4d205">45%</div>
+            </div>
+            <div class="legend-bar-wrap"><div class="legend-bar" style="width:45%;background:#f4d205;"></div></div>
+          </div>
+          <div>
+            <div class="legend-item">
+              <div class="legend-left"><span class="dot dot-s"></span><span style="color:#fc8019;font-weight:600">Instamart</span></div>
+              <div class="legend-pct" style="color:#fc8019">27%</div>
+            </div>
+            <div class="legend-bar-wrap"><div class="legend-bar" style="width:27%;background:#fc8019;"></div></div>
+          </div>
+          <div>
+            <div class="legend-item">
+              <div class="legend-left"><span class="dot dot-i"></span><span style="color:#32c864;font-weight:600">Zepto</span></div>
+              <div class="legend-pct" style="color:#32c864">21%</div>
+            </div>
+            <div class="legend-bar-wrap"><div class="legend-bar" style="width:21%;background:#32c864;"></div></div>
+          </div>
+          <div>
+            <div class="legend-item">
+              <div class="legend-left"><span class="dot" style="background:#4a4758;"></span><span style="color:#6b6880;font-weight:600">Others</span></div>
+              <div class="legend-pct" style="color:#6b6880">7%</div>
+            </div>
+            <div class="legend-bar-wrap"><div class="legend-bar" style="width:7%;background:#4a4758;"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">DELIVERY SPEED & PROMISE</div>
+      <div class="delivery-row">
+        <div class="delivery-label" style="color:#f4d205;">BLINKIT</div>
+        <div class="delivery-track"><div class="delivery-fill fill-b" style="width:78%">10 min avg</div></div>
+      </div>
+      <div class="delivery-row">
+        <div class="delivery-label" style="color:#fc8019;">INSTAMART</div>
+        <div class="delivery-track"><div class="delivery-fill fill-s" style="width:88%">12 min avg</div></div>
+      </div>
+      <div class="delivery-row">
+        <div class="delivery-label" style="color:#32c864;">ZEPTO</div>
+        <div class="delivery-track"><div class="delivery-fill fill-i" style="width:72%">10 min avg</div></div>
+      </div>
+      <div style="margin-top:14px;padding-top:12px;border-top:0.5px solid rgba(255,255,255,0.05);">
+        <div class="section-label" style="margin-bottom:8px;">Dark Store Count</div>
+        <div style="display:flex;gap:12px;">
+          <div style="flex:1;text-align:center;">
+            <div style="font-size:22px;font-weight:700;color:#f4d205;font-family:'DM Mono',monospace;">1,816</div>
+            <div style="font-size:10px;color:#4a4758;margin-top:2px;">Blinkit</div>
+          </div>
+          <div style="flex:1;text-align:center;">
+            <div style="font-size:22px;font-weight:700;color:#fc8019;font-family:'DM Mono',monospace;">1,000+</div>
+            <div style="font-size:10px;color:#4a4758;margin-top:2px;">Instamart</div>
+          </div>
+          <div style="flex:1;text-align:center;">
+            <div style="font-size:22px;font-weight:700;color:#32c864;font-family:'DM Mono',monospace;">700+</div>
+            <div style="font-size:10px;color:#4a4758;margin-top:2px;">Zepto</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="panel">
+      <div class="panel-title">FUNDING & VALUATION</div>
+      <table class="fund-table">
+        <thead><tr>
+          <th>Brand</th><th>Total Raised</th><th>Valuation</th><th>Status</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="brand-name name-b">Blinkit</span></td>
+            <td class="fund-mono">~$1B+</td>
+            <td class="fund-mono">$13B*</td>
+            <td><span class="fund-status status-pub">LISTED</span></td>
+          </tr>
+          <tr>
+            <td><span class="brand-name name-s">Instamart</span></td>
+            <td class="fund-mono">~$1B+</td>
+            <td class="fund-mono">$15B*</td>
+            <td><span class="fund-status status-sub">LISTED</span></td>
+          </tr>
+          <tr>
+            <td><span class="brand-name name-i">Zepto</span></td>
+            <td class="fund-mono">$1.9B+</td>
+            <td class="fund-mono">$5B+</td>
+            <td><span class="fund-status status-div">PRE-IPO</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="margin-top:12px;font-size:10px;color:#3a3750;font-family:'DM Mono',monospace;">* Blinkit under Eternal Ltd (fmr. Zomato); Instamart under Swiggy — parent co. valuations. Zepto filed DRHP for IPO in 2026.</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">CITY COVERAGE</div>
+      <div class="coverage-grid">
+        <div class="cov-card">
+          <div class="cov-brand" style="color:#f4d205;">BLINKIT</div>
+          <div class="cov-num cov-num-b">30+</div>
+          <div class="cov-label">Cities (metro)</div>
+          <div class="cov-divider"></div>
+          <div class="cov-stat">SKUs <span>~15,000</span></div>
+        </div>
+        <div class="cov-card">
+          <div class="cov-brand" style="color:#fc8019;">INSTAMART</div>
+          <div class="cov-num cov-num-s">124+</div>
+          <div class="cov-label">Cities</div>
+          <div class="cov-divider"></div>
+          <div class="cov-stat">SKUs <span>~45,000</span></div>
+        </div>
+        <div class="cov-card">
+          <div class="cov-brand" style="color:#32c864;">ZEPTO</div>
+          <div class="cov-num cov-num-i">25+</div>
+          <div class="cov-label">Cities</div>
+          <div class="cov-divider"></div>
+          <div class="cov-stat">SKUs <span>~8,000</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Categories -->
+  <div class="full-panel" style="margin-bottom:0;">
+    <div class="panel-title">PRODUCT CATEGORY STRENGTH</div>
+    <div class="cat-grid">
+      <div class="cat-item"><div class="cat-name">Groceries & Staples</div><div class="cat-dots"><div class="cat-dot strong" style="background:#f4d205;"></div><div class="cat-dot strong" style="background:#fc8019;"></div><div class="cat-dot strong" style="background:#32c864;"></div></div></div>
+      <div class="cat-item"><div class="cat-name">Fruits & Vegetables</div><div class="cat-dots"><div class="cat-dot strong" style="background:#f4d205;"></div><div class="cat-dot strong" style="background:#fc8019;"></div><div class="cat-dot medium" style="background:#32c864;"></div></div></div>
+      <div class="cat-item"><div class="cat-name">Electronics</div><div class="cat-dots"><div class="cat-dot strong" style="background:#f4d205;"></div><div class="cat-dot medium" style="background:#fc8019;"></div><div class="cat-dot medium" style="background:#32c864;"></div></div></div>
+      <div class="cat-item"><div class="cat-name">Beauty & Personal Care</div><div class="cat-dots"><div class="cat-dot medium" style="background:#f4d205;"></div><div class="cat-dot strong" style="background:#fc8019;"></div><div class="cat-dot strong" style="background:#32c864;"></div></div></div>
+      <div class="cat-item"><div class="cat-name">Pet Supplies</div><div class="cat-dots"><div class="cat-dot strong" style="background:#f4d205;"></div><div class="cat-dot medium" style="background:#fc8019;"></div><div class="cat-dot weak" style="background:#32c864;"></div></div></div>
+      <div class="cat-item"><div class="cat-name">Pharmaceuticals</div><div class="cat-dots"><div class="cat-dot strong" style="background:#f4d205;"></div><div class="cat-dot medium" style="background:#fc8019;"></div><div class="cat-dot weak" style="background:#32c864;"></div></div></div>
+      <div class="cat-item"><div class="cat-name">Apparel & Fashion</div><div class="cat-dots"><div class="cat-dot medium" style="background:#f4d205;"></div><div class="cat-dot weak" style="background:#fc8019;"></div><div class="cat-dot strong" style="background:#32c864;"></div></div></div>
+      <div class="cat-item"><div class="cat-name">Home & Kitchen</div><div class="cat-dots"><div class="cat-dot strong" style="background:#f4d205;"></div><div class="cat-dot strong" style="background:#fc8019;"></div><div class="cat-dot medium" style="background:#32c864;"></div></div></div>
+      <div class="cat-item"><div class="cat-name">Snacks & Beverages</div><div class="cat-dots"><div class="cat-dot strong" style="background:#f4d205;"></div><div class="cat-dot strong" style="background:#fc8019;"></div><div class="cat-dot strong" style="background:#32c864;"></div></div></div>
+    </div>
+    <div style="display:flex;gap:20px;margin-top:14px;font-size:11px;color:#4a4758;font-family:'DM Mono',monospace;">
+      <span style="display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:2px;background:rgba(200,200,200,1);display:inline-block;"></span> Strong</span>
+      <span style="display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:2px;background:rgba(200,200,200,0.5);display:inline-block;"></span> Medium</span>
+      <span style="display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:2px;background:rgba(200,200,200,0.15);display:inline-block;"></span> Limited</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const gmvCtx = document.getElementById('gmvChart');
+new Chart(gmvCtx, {
+  type: 'line',
+  data: {
+    labels: ['Q1 FY24','Q2 FY24','Q3 FY24','Q4 FY24','Q1 FY25','Q2 FY25','Q3 FY25','Q4 FY25','Q1 FY26','Q2 FY26','Q3 FY26','Q4 FY26E'],
+    datasets: [
+      { label: 'Blinkit', data: [1800,2200,2600,3100,3800,4600,5400,9421,11821,14200,16500,19000], borderColor: '#f4d205', backgroundColor: 'rgba(244,210,5,0.05)', borderWidth: 2, pointRadius: 3, pointBackgroundColor: '#f4d205', tension: 0.4, fill: true },
+      { label: 'Instamart', data: [1400,1600,1900,2200,2500,2900,3200,3700,4500,6800,10200,14386], borderColor: '#fc8019', backgroundColor: 'rgba(252,128,25,0.05)', borderWidth: 2, borderDash: [5,3], pointRadius: 3, pointBackgroundColor: '#fc8019', tension: 0.4, fill: true },
+      { label: 'Zepto', data: [700,950,1200,1600,2000,2500,3000,3600,4200,5500,7000,8500], borderColor: '#32c864', backgroundColor: 'rgba(50,200,100,0.05)', borderWidth: 2, borderDash: [2,3], pointRadius: 3, pointBackgroundColor: '#32c864', tension: 0.4, fill: true }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { backgroundColor: '#1a1a2e', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 0.5, titleColor: '#9996b0', bodyColor: '#e8e6f0', padding: 10 } },
+    scales: {
+      x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#4a4758', font: { family: 'DM Mono', size: 10 }, maxRotation: 0 } },
+      y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#4a4758', font: { family: 'DM Mono', size: 10 }, callback: v => '₹' + v } }
+    }
+  }
+});
+
+new Chart(document.getElementById('donutChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Blinkit','Instamart','Zepto'],
+    datasets: [{ data: [45,27,21,7], backgroundColor: ['#f4d205','#fc8019','#32c864','#2a2a3a'], borderColor: '#0f0f1a', borderWidth: 3, hoverOffset: 4 }]
+  },
+  options: {
+    responsive: false, cutout: '68%',
+    plugins: { legend: { display: false }, tooltip: { backgroundColor: '#1a1a2e', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 0.5, callbacks: { label: ctx => ' ' + ctx.label + ': ' + ctx.parsed + '%' } } }
+  }
+});
+</script>
+</body>
+</html>
